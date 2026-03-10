@@ -425,6 +425,8 @@ function injectChatbot() {
     document.getElementById("close-button").onclick = hideChat;
     document.getElementById("restart-button").onclick = restartConversation;
 
+    showChat();
+
     if (backgroundImage) {
       const webchatElement = document.getElementById('webchat');
       webchatElement.style.backgroundImage = `url(${backgroundImage})`;
