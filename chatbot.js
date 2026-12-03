@@ -4,6 +4,8 @@
 const tokenEndpoint = "https://default0f1fb691239348df971c93aa52a956.00.environment.api.powerplatform.com/powervirtualagents/botsbyschema/mm_itsSupportWebsiteAssistant/directline/token?api-version=2022-03-01-preview";
 let webChatInstance = null;
 let directLineUrl = null;
+let chatRequested = false;
+let chatStarted = false;
 
 // Style Options (Copied from your HTML)
 const styleOptions = {"accent":"#04669d","autoScrollSnapOnPage":true,"autoScrollSnapOnPageOffset":0,"avatarBorderRadius":"7%","avatarSize":31,"backgroundColor":"#e8e9eb","botAvatarBackgroundColor":"#ffffff00","botAvatarImage":"https://appstate-its-ai-techteam-public.github.io/supp-website-chatbot/assets/bot-avatar.png","botAvatarInitials":"A","bubbleAttachmentMaxWidth":480,"bubbleAttachmentMinWidth":250,"bubbleBackground":"#FFFFFF","bubbleBorderColor":"#f5f5f5","bubbleBorderRadius":41,"bubbleBorderStyle":"solid","bubbleBorderWidth":1,"bubbleFromUserBackground":"#F2F2F2","bubbleFromUserBorderColor":"#f5f5f5","bubbleFromUserBorderRadius":41,"bubbleFromUserBorderStyle":"solid","bubbleFromUserBorderWidth":1,"bubbleFromUserNubOffset":0,"bubbleFromUserNubSize":0,"bubbleFromUserTextColor":"#000000","bubbleImageHeight":10,"bubbleImageMaxHeight":240,"bubbleImageMinHeight":240,"bubbleMessageMaxWidth":480,"bubbleMessageMinWidth":120,"bubbleMinHeight":50,"bubbleNubOffset":0,"bubbleTextColor":"#000000","emojiSet":true,"fontSizeSmall":"70%","hideUploadButton":true,"messageActivityWordBreak":"break-word","monospaceFont":"Consolas","paddingRegular":10,"paddingWide":10,"primaryColor":"#ffcc00","primaryFont":null,"sendBoxBackground":"#e8e9eb","sendBoxBorderTop":"solid 1px #808080","sendBoxButtonColor":"#0078d4","sendBoxButtonColorOnHover":"#006cbe","sendBoxButtonShadeBorderRadius":40,"sendBoxButtonShadeColorOnHover":"","sendBoxHeight":60,"sendBoxPlaceholderColor":"#171616","sendBoxTextColor":"#2e2d2d","showAvatarInGroup":"status","spinnerAnimationHeight":16,"spinnerAnimationPadding":12,"spinnerAnimationWidth":16,"subtleColor":"#000000FF","suggestedActionBackgroundColor":"","suggestedActionBackgroundColorOnHover":"","suggestedActionBorderColor":"","suggestedActionBorderRadius":10,"suggestedActionBorderWidth":0,"suggestedActionLayout":"flow","suggestedActionTextColor":"#000000","typingAnimationBackgroundImage":"url('https://appstate-its-ai-techteam-public.github.io/supp-website-chatbot/assets/loading.gif')","typingAnimationDuration":5000,"typingAnimationHeight":30,"typingAnimationWidth":30,"userAvatarBackgroundColor":"#ffffff00","userAvatarImage":"https://appstate-its-ai-techteam-public.github.io/supp-website-chatbot/assets/user-avatar.png","userAvatarInitials":"U"};
@@ -136,6 +138,15 @@ async function initializeChat() {
   }
 }
 
+function openChat() {
+  showChat();
+  chatRequested = true;
+  if (window.WebChat && !chatStarted) {
+    chatStarted = true;
+    initializeChat();
+  }
+}
+
 // --- DOM Injection Function ---
 
 function injectChatbot() {
@@ -143,8 +154,10 @@ function injectChatbot() {
     const webchatScript = document.createElement('script');
     webchatScript.src = "https://cdn.botframework.com/botframework-webchat/latest/webchat.js";
     webchatScript.onload = () => {
-        // Once the Web Chat library is loaded, proceed with initialization
+      if (chatRequested && !chatStarted) {
+        chatStarted = true;
         initializeChat();
+      }
     };
     document.head.appendChild(webchatScript);
 
@@ -421,7 +434,7 @@ function injectChatbot() {
     root.style.setProperty('--header-textColor', styleOptions.suggestedActionTextColor);
     
     // Attach event listeners using the IDs now that they exist
-    document.getElementById("open-chat").onclick = showChat;
+    document.getElementById("open-chat").onclick = openChat;
     document.getElementById("close-button").onclick = hideChat;
     document.getElementById("restart-button").onclick = restartConversation;
 
@@ -453,6 +466,6 @@ if (document.readyState === 'loading') {
 }
 
 // Expose functions globally for debugging/manual control if needed
-window.showChatbot = showChat;
+window.showChatbot = openChat;
 window.hideChatbot = hideChat;
 window.restartChatbotConversation = restartConversation;
